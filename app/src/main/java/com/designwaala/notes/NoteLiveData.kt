@@ -26,6 +26,11 @@ class NoteLiveData(private val repository: NoteRepository): ViewModel() {
 
     private var _isLoadingNotes by mutableStateOf(false)
     var isLoadingNotes = _isLoadingNotes
+
+
+    private var _isLoadingNote by mutableStateOf(false)
+    var isLoadingNote = _isLoadingNote
+
     fun addNote() {
         viewModelScope.launch {
             _isInsertingData = true;
@@ -46,6 +51,16 @@ class NoteLiveData(private val repository: NoteRepository): ViewModel() {
             Log.d("View Model", _notes.toString())
 
             isLoadingNotes = false;
+        }
+    }
+
+    fun getNote(id: Int) {
+        viewModelScope.launch {
+            isLoadingNote = true
+            val note = repository.getNote(id)
+            title = note[0].title ?: ""
+            description= note[0].description ?: ""
+            isLoadingNote = false;
         }
     }
 

@@ -14,10 +14,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHost
+import androidx.navigation.NavType
 import androidx.navigation.compose.rememberNavController
 import com.designwaala.notes.ui.theme.NotesTheme
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.NavHost
+import androidx.navigation.navArgument
+import androidx.navigation.NavBackStackEntry
 
 
 class MainActivity : ComponentActivity() {
@@ -47,10 +50,18 @@ fun AppNavigation() {
         startDestination= "home"
     ) {
         composable("home") {
-            HomeScreen(navController= navController, noteViewModel = noteViewModel)
+            HomeScreen(navController = navController, noteViewModel = noteViewModel)
         }
-        composable("details") {
-            DetailScreen(noteViewModel = noteViewModel)
+        composable(
+            "details?noteId={noteId}",
+            arguments = listOf(navArgument("noteId") {
+                type = NavType.IntType
+                nullable = true
+                defaultValue = 0
+            })
+        ) { backStackEntry: NavBackStackEntry ->
+            val noteId = backStackEntry.arguments?.getInt("noteId") ?: 0
+            DetailScreen(noteViewModel = noteViewModel, noteId = noteId)
         }
     }
 }
